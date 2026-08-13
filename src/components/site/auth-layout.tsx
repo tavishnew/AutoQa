@@ -1,111 +1,53 @@
-import { Link } from "@tanstack/react-router";
+import { Link } from "@/lib/route-compat";
 import { motion } from "motion/react";
-import { Check, Terminal } from "lucide-react";
+import { ArrowUpRight, Check, Gauge, Terminal } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Reveal } from "@/components/motion/reveal";
 import { SpotlightGrid } from "@/components/motion/spotlight";
 
-export function AuthLayout({
-  eyebrow,
-  title,
-  subtitle,
-  highlights,
-  children,
-  footer,
-}: {
-  eyebrow: string;
-  title: string;
-  subtitle: string;
-  highlights: string[];
-  children: ReactNode;
-  footer: ReactNode;
-}) {
+export function AuthLayout({ eyebrow, title, subtitle, highlights, children, footer }: { eyebrow: string; title: string; subtitle: string; highlights: string[]; children: ReactNode; footer: ReactNode }) {
   return (
-    <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
-      {/* Brand panel */}
-      <SpotlightGrid className="relative hidden border-r border-border/60 bg-card px-10 py-14 lg:flex lg:flex-col lg:justify-between">
-        <Link to="/" className="relative z-10 flex items-center gap-2 text-foreground">
-          <Terminal className="h-5 w-5" strokeWidth={2.5} />
-          <span className="font-mono text-lg font-bold tracking-tight">AutoQA</span>
+    <div className="min-h-screen bg-[#f5f1e8] lg:grid lg:grid-cols-[1.05fr_.95fr]">
+      <SpotlightGrid className="relative hidden overflow-hidden border-r border-[#d5d0c4] bg-[#fffdf8] px-10 py-10 text-[#0a1020] lg:flex lg:flex-col lg:justify-between xl:px-16">
+        <div className="pointer-events-none absolute -right-28 top-16 h-80 w-80 rounded-full bg-[#6f82cf]/30 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-20 left-12 h-64 w-64 rounded-full bg-[#c8df72]/20 blur-3xl" />
+        <Link to="/" className="relative z-10 flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#c8df72] text-[#0a1020] shadow-[4px_4px_0_#6f82cf]"><Terminal className="h-4 w-4" strokeWidth={2.6} /></span>
+          <span className="font-display text-xl font-bold tracking-[-.06em]">AutoQA<span className="text-[#6f82cf]">/</span></span>
         </Link>
 
-        <div className="relative z-10 max-w-md">
-          <Reveal>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-              {eyebrow}
-            </p>
-          </Reveal>
-          <Reveal delay={0.08}>
-            <h2 className="mt-5 font-mono text-3xl font-bold leading-tight text-foreground">
-              Ship with a QA engineer that never sleeps.
-            </h2>
-          </Reveal>
-          <ul className="mt-8 space-y-4">
+        <div className="relative z-10 max-w-lg">
+          <Reveal><p className="font-mono text-xs font-bold uppercase tracking-[.2em] text-[#6f82cf]">{eyebrow}</p></Reveal>
+          <Reveal delay={0.08}><h2 className="mt-5 font-display text-5xl font-bold leading-[.92] tracking-[-.08em] text-[#0a1020]">Ship with a QA engineer that never sleeps.</h2></Reveal>
+          <ul className="mt-9 space-y-4">
             {highlights.map((item, index) => (
-              <motion.li
-                key={item}
-                initial={{ opacity: 0, x: -12 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.15 + index * 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                className="flex items-start gap-3 text-sm text-muted-foreground"
-              >
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border bg-background">
-                  <Check className="h-3 w-3 text-foreground" strokeWidth={3} />
-                </span>
+              <motion.li key={item} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .15 + index * .08, duration: .45 }} className="flex items-start gap-3 text-sm leading-relaxed text-[#687083]">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#c8df72] text-[#0a1020]"><Check className="h-3 w-3" strokeWidth={3} /></span>
                 {item}
               </motion.li>
             ))}
           </ul>
         </div>
 
-        <div className="relative z-10 rounded-lg border border-border bg-background/70 p-4 font-mono text-xs text-muted-foreground backdrop-blur">
-          <span className="text-foreground">$ autoqa run --suite smoke</span>
-          <br />
-          42 tests · 41 passed · 1 explained failure · 18s
-        </div>
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .35 }} className="relative z-10 rounded-2xl border border-[#d5d0c4] bg-[#f5f1e8] p-4 font-mono text-xs text-[#687083] shadow-[6px_6px_0_#d98c84]">
+          <div className="mb-3 flex items-center gap-2 text-[#0a1020]"><Gauge className="h-4 w-4 text-[#6f82cf]" /> live workspace signal <span className="ml-auto h-2 w-2 rounded-full bg-[#c8df72]" /></div>
+          <span className="text-[#6f82cf]">$ autoqa run --suite smoke</span><br />42 tests · 41 passed · 1 explained failure · 18s
+        </motion.div>
       </SpotlightGrid>
 
-      {/* Form panel */}
-      <div className="flex flex-col justify-center px-5 py-12 sm:px-10">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto w-full max-w-sm"
-        >
-          <Link to="/" className="mb-8 flex items-center gap-2 text-foreground lg:hidden">
-            <Terminal className="h-5 w-5" strokeWidth={2.5} />
-            <span className="font-mono text-lg font-bold tracking-tight">AutoQA</span>
-          </Link>
-
-          <h1 className="font-mono text-2xl font-bold tracking-tight text-foreground">{title}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
-
-          <div className="mt-8">{children}</div>
-
-          <div className="mt-8 text-sm text-muted-foreground">{footer}</div>
+      <div className="flex min-h-[100dvh] flex-col justify-start overflow-y-auto px-5 py-8 sm:px-10 lg:justify-center lg:py-8">
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .5 }} className="mx-auto w-full max-w-md lg:max-w-lg">
+          <Link to="/" className="mb-8 flex items-center gap-3 lg:hidden"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#c8df72] text-[#0a1020] shadow-[3px_3px_0_#6f82cf]"><Terminal className="h-4 w-4" /></span><span className="font-display text-lg font-bold tracking-[-.06em]">AutoQA<span className="text-[#6f82cf]">/</span></span></Link>
+          <div className="mb-5 flex items-center justify-between"><div><p className="font-mono text-[10px] font-bold uppercase tracking-[.2em] text-[#6f82cf]">workspace access</p><h1 className="mt-3 font-display text-4xl font-bold tracking-[-.07em] text-[#0a1020]">{title}</h1><p className="mt-2 text-sm text-[#687083]">{subtitle}</p></div><ArrowUpRight className="h-6 w-6 text-[#d98c84]" /></div>
+          <div className="rounded-3xl border-2 border-[#0a1020] bg-[#fffdf8] p-5 shadow-[6px_6px_0_#6f82cf] sm:p-6">{children}</div>
+          <div className="mt-4 text-center text-sm text-[#687083]">{footer}</div>
         </motion.div>
       </div>
     </div>
   );
 }
 
-export function SocialButtons({ action }: { action: string }) {
-  return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      {["GitHub", "Google"].map((provider) => (
-        <motion.button
-          key={provider}
-          type="button"
-          whileHover={{ y: -2 }}
-          whileTap={{ scale: 0.98 }}
-          transition={{ type: "spring", stiffness: 320, damping: 22 }}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-border bg-card text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          {action} with {provider}
-        </motion.button>
-      ))}
-    </div>
-  );
+export function SocialButtons(_props: { action: string }) {
+  return <p className="rounded-xl border border-[#d5d0c4] bg-[#f5f1e8] px-3 py-2 text-center text-xs text-[#687083]">OAuth sign-in is not configured for this installation. Use your work email instead.</p>;
 }

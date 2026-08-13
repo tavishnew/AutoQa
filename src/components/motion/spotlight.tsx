@@ -1,5 +1,5 @@
 import { motion, useMotionTemplate, useMotionValue } from "motion/react";
-import type { MouseEvent, ReactNode } from "react";
+import type { ComponentPropsWithoutRef, MouseEvent, ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -51,10 +51,8 @@ export function SpotlightGrid({
 export function GlowCard({
   children,
   className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+  ...props
+}: ComponentPropsWithoutRef<"div"> & { children: ReactNode }) {
   const mouseX = useMotionValue(-200);
   const mouseY = useMotionValue(-200);
   const background = useMotionTemplate`radial-gradient(220px circle at ${mouseX}px ${mouseY}px, color-mix(in oklab, var(--foreground) 12%, transparent), transparent 70%)`;
@@ -66,6 +64,7 @@ export function GlowCard({
         mouseX.set(event.clientX - rect.left);
         mouseY.set(event.clientY - rect.top);
       }}
+      {...props}
       className={cn("group/glow relative isolate overflow-hidden rounded-xl", className)}
     >
       <motion.div

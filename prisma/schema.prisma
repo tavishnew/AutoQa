@@ -1,0 +1,319 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum WorkspaceRole {
+  OWNER
+  ADMIN
+  MEMBER
+  VIEWER
+}
+
+enum AuthTokenType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+enum ProjectStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+enum SuiteType {
+  BROWSER
+  API
+  E2E
+  SMOKE
+  REGRESSION
+}
+
+enum SuiteStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+enum TestCaseType {
+  BROWSER
+  API
+}
+
+enum TestCaseSource {
+  MANUAL
+  AI
+}
+
+enum TestCaseStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum TestRunStatus {
+  QUEUED
+  RUNNING
+  PASSED
+  FAILED
+  CANCELLED
+}
+
+enum RunTrigger {
+  MANUAL
+  API
+  RETRY
+}
+
+enum TestResultStatus {
+  PASSED
+  FAILED
+  SKIPPED
+  ERROR
+}
+
+enum AIProvider {
+  OPENROUTER
+  NVIDIA
+  OLLAMA
+}
+
+enum ProviderConnectionStatus {
+  CONNECTED
+  FAILED
+}
+
+model User {
+  id                  String            @id @default(cuid())
+  name                String
+  email               String            @unique
+  passwordHash        String
+  emailVerified       Boolean           @default(false)
+  avatar              String?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  lastLoginAt         DateTime?
+  workspacesOwned     Workspace[]       @relation("WorkspaceOwner")
+  memberships         WorkspaceMember[]
+  invitedInvitations  Invitation[]      @relation("InvitationInviter")
+  authTokens          AuthToken[]
+  sessions            Session[]
+}
+
+model Session {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model AuthToken {
+  id        String        @id @default(cuid())
+  userId    String
+  type      AuthTokenType
+  tokenHash String        @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime      @default(now())
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type, expiresAt])
+}
+
+model Workspace {
+  id                  String            @id @default(cuid())
+  name                String
+  slug                String            @unique
+  ownerId             String
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
+  notificationConfig  Json?
+  executionConfig     Json?
+  defaultAIProvider   AIProvider?
+  fallbackAIProvider  AIProvider?
+  fallbackEnabled     Boolean           @default(false)
+  owner               User              @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  members             WorkspaceMember[]
+  invitations         Invitation[]
+  projects            Project[]
+  aiProviderConfigs   AIProviderConfig[]
+}
+
+model WorkspaceMember {
+  id          String        @id @default(cuid())
+  workspaceId String
+  userId      String
+  role        WorkspaceRole @default(MEMBER)
+  createdAt   DateTime      @default(now())
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+}
+
+model Invitation {
+  id          String        @id @default(cuid())
+  workspaceId String
+  email       String
+  role        WorkspaceRole
+  tokenHash   String        @unique
+  invitedById String
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  declinedAt  DateTime?
+  createdAt   DateTime      @default(now())
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  invitedBy   User          @relation("InvitationInviter", fields: [invitedById], references: [id], onDelete: Restrict)
+
+  @@index([workspaceId, email])
+}
+
+model Project {
+  id          String        @id @default(cuid())
+  workspaceId String
+  name        String
+  description String?
+  baseUrl     String
+  environment String        @default("development")
+  status      ProjectStatus @default(ACTIVE)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  suites      TestSuite[]
+  runs        TestRun[]
+
+  @@index([workspaceId, createdAt])
+}
+
+model TestSuite {
+  id          String      @id @default(cuid())
+  projectId   String
+  name        String
+  description String?
+  type        SuiteType
+  status      SuiteStatus @default(ACTIVE)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  project     Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  testCases   TestCase[]
+  runs        TestRun[]
+
+  @@unique([projectId, name])
+  @@index([projectId, status])
+}
+
+model TestCase {
+  id            String         @id @default(cuid())
+  suiteId       String
+  name          String
+  description   String?
+  type          TestCaseType
+  steps         Json
+  source        TestCaseSource @default(MANUAL)
+  generatedByAI Boolean        @default(false)
+  generatedProvider AIProvider?
+  generatedModel String?
+  code          String?
+  status        TestCaseStatus @default(ACTIVE)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  suite         TestSuite      @relation(fields: [suiteId], references: [id], onDelete: Cascade)
+  results       TestResult[]
+  directRuns    TestRun[]       @relation("DirectTestRun")
+
+  @@index([suiteId, status])
+}
+
+model TestRun {
+  id           String        @id @default(cuid())
+  projectId    String
+  suiteId      String?
+  testCaseId   String?
+  status       TestRunStatus @default(QUEUED)
+  trigger      RunTrigger
+  startedAt    DateTime?
+  completedAt  DateTime?
+  duration     Int?
+  totalTests   Int           @default(0)
+  passedTests  Int           @default(0)
+  failedTests  Int           @default(0)
+  skippedTests Int           @default(0)
+  errorMessage String?
+  createdAt    DateTime      @default(now())
+  project      Project       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  suite        TestSuite?    @relation(fields: [suiteId], references: [id], onDelete: SetNull)
+  testCase     TestCase?     @relation("DirectTestRun", fields: [testCaseId], references: [id], onDelete: SetNull)
+  results      TestResult[]
+
+  @@index([projectId, createdAt])
+  @@index([suiteId, createdAt])
+  @@index([testCaseId, createdAt])
+  @@index([status])
+}
+
+model TestResult {
+  id           String           @id @default(cuid())
+  runId        String
+  testCaseId   String
+  status       TestResultStatus
+  duration     Int?
+  error        String?
+  stackTrace   String?
+  screenshots  String[]         @default([])
+  video        String?
+  trace        String?
+  logs         Json?
+  request      Json?
+  response     Json?
+  assertions   Json?
+  createdAt    DateTime         @default(now())
+  run          TestRun          @relation(fields: [runId], references: [id], onDelete: Cascade)
+  testCase     TestCase         @relation(fields: [testCaseId], references: [id], onDelete: Cascade)
+  analysis     FailureAnalysis?
+
+  @@index([runId])
+  @@index([testCaseId, createdAt])
+}
+
+model FailureAnalysis {
+  id           String      @id @default(cuid())
+  testResultId String      @unique
+  provider     AIProvider
+  model        String
+  summary      String
+  rootCause    String
+  severity     String
+  suggestedFix String
+  confidence   Float
+  createdAt    DateTime    @default(now())
+  testResult   TestResult  @relation(fields: [testResultId], references: [id], onDelete: Cascade)
+}
+
+model AIProviderConfig {
+  id              String     @id @default(cuid())
+  workspaceId     String
+  provider        AIProvider
+  model           String
+  encryptedApiKey String?
+  apiKeyLastFour  String?
+  baseUrl         String?
+  enabled         Boolean    @default(true)
+  lastConnectionStatus ProviderConnectionStatus?
+  lastTestedAt    DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  workspace       Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, provider])
+}

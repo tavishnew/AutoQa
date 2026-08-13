@@ -1,5 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@/lib/route-compat";
 import { motion } from "motion/react";
+import { useEffect, useState } from "react";
 import {
   Bot,
   Brain,
@@ -66,22 +67,35 @@ function Index() {
   );
 }
 
+const liveSteps = [
+  { label: "mapping checkout", detail: "14 routes found", color: "#9bcfd2" },
+  { label: "generating specs", detail: "28 assertions drafted", color: "#c8df72" },
+  { label: "running smoke suite", detail: "41 / 42 checks passed", color: "#d98c84" },
+] as const;
+
 function HeroSection() {
+  const [liveStep, setLiveStep] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setLiveStep((step) => (step + 1) % liveSteps.length), 2200);
+    return () => window.clearInterval(timer);
+  }, []);
+
   return (
-    <SpotlightGrid className="border-b border-border/60 px-4 pb-24 pt-20 sm:px-6 lg:px-8">
-      <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-2 lg:items-center">
+    <SpotlightGrid className="maxi-grid relative overflow-hidden border-b border-[#c8c1b4] px-4 pb-24 pt-20 sm:px-6 lg:px-8">
+      <div className="relative mx-auto grid max-w-7xl gap-12 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
         <div className="max-w-2xl">
           <Reveal>
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 shadow-sm">
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border-2 border-[#0a1020] bg-[#c8df72] px-3 py-1.5 shadow-[4px_4px_0_#6f82cf]">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-foreground opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-foreground" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#d98c84] opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#6f82cf]" />
               </span>
-              <span className="font-mono text-xs font-medium text-foreground">v1.0 MVP now open</span>
+              <span className="font-mono text-xs font-bold uppercase tracking-[.12em] text-[#0a1020]">v1.0 MVP now open</span>
             </div>
           </Reveal>
 
-          <h1 className="font-mono text-4xl font-bold leading-[1.1] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+          <h1 className="font-display text-5xl font-bold leading-[.96] tracking-[-.07em] text-[#0a1020] sm:text-6xl lg:text-7xl">
             <TextGenerate text="The AI QA engineer that never sleeps." delay={0.1} />
           </h1>
 
@@ -96,7 +110,7 @@ function HeroSection() {
           <Reveal delay={0.45}>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Magnetic>
-                <Button size="lg" className="font-mono text-sm font-bold" asChild>
+                <Button size="lg" className="bg-[#fffdf8] font-mono text-sm font-bold text-[#0a1020] shadow-[5px_5px_0_#d98c84] hover:bg-[#f5f1e8]" asChild>
                   <Link to="/docs">
                     <Play className="h-4 w-4" />
                     Start a test run
@@ -104,7 +118,7 @@ function HeroSection() {
                 </Button>
               </Magnetic>
               <Magnetic>
-                <Button size="lg" variant="outline" className="group font-mono text-sm font-bold" asChild>
+                <Button size="lg" variant="outline" className="group border-2 border-[#0a1020] bg-transparent font-mono text-sm font-bold text-[#0a1020] hover:bg-[#c8df72]" asChild>
                   <Link to="/docs">
                     Read the docs
                     <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -122,7 +136,7 @@ function HeroSection() {
               "Local-first by default",
             ].map((item) => (
               <StaggerItem key={item} className="flex items-center gap-2 text-sm text-muted-foreground">
-                <CheckCircle className="h-4 w-4 text-foreground" />
+                <CheckCircle className="h-4 w-4 text-[#6f82cf]" />
                 {item}
               </StaggerItem>
             ))}
@@ -145,6 +159,18 @@ function HeroSection() {
                 height={768}
                 className="relative rounded-2xl border border-border bg-card shadow-2xl"
               />
+              <motion.button
+                type="button"
+                onClick={() => setLiveStep((step) => (step + 1) % liveSteps.length)}
+                whileHover={{ y: -4, rotate: -1 }}
+                whileTap={{ scale: 0.98 }}
+                className="absolute -bottom-7 left-4 right-4 rounded-2xl border-2 border-[#0a1020] bg-[#fffdf8] p-4 text-left shadow-[5px_5px_0_#c8df72] sm:left-auto sm:w-72"
+                aria-label="Advance live test run"
+              >
+                <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-[.15em] text-[#687083]"><span className="flex items-center gap-2"><span className="h-2 w-2 animate-pulse rounded-full" style={{ backgroundColor: liveSteps[liveStep].color }} /> live agent</span><span>{liveStep + 1}/3</span></div>
+                <AnimateLiveStep step={liveSteps[liveStep]} />
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#e7e2d5]"><motion.div className="h-full rounded-full bg-[#6f82cf]" animate={{ width: `${((liveStep + 1) / liveSteps.length) * 100}%` }} /></div>
+              </motion.button>
             </TiltCard>
           </motion.div>
         </Parallax>
@@ -153,19 +179,23 @@ function HeroSection() {
   );
 }
 
+function AnimateLiveStep({ step }: { step: (typeof liveSteps)[number] }) {
+  return <motion.div key={step.label} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} className="mt-3"><p className="font-display text-lg font-bold tracking-[-.04em] text-[#0a1020]">{step.label}</p><p className="mt-0.5 font-mono text-xs text-[#687083]">{step.detail}</p></motion.div>;
+}
+
 function LogoStrip() {
   const labels = ["Playwright", "LangGraph", "FastAPI", "Ollama", "Groq", "HTTPX"];
   return (
-    <section className="border-b border-border/60 px-4 py-10 sm:px-6 lg:px-8">
+    <section className="overflow-hidden border-b border-[#c8c1b4] bg-[#fffdf8] px-4 py-10 text-[#0a1020] sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <p className="mb-6 text-center font-mono text-xs font-medium uppercase tracking-widest text-muted-foreground">
+        <p className="mb-6 text-center font-mono text-xs font-bold uppercase tracking-[.2em] text-[#6f82cf]">
           Built with the tools you already trust
         </p>
         <Marquee>
           {labels.map((label) => (
             <span
               key={label}
-              className="font-mono text-sm font-bold text-foreground/40 transition-colors hover:text-foreground/80"
+              className="font-display text-sm font-bold text-[#0a1020]/70 transition-colors hover:text-[#6f82cf]"
             >
               {label}
             </span>
@@ -261,7 +291,7 @@ function WorkflowSection() {
   ];
 
   return (
-    <section id="workflow" className="border-y border-border/60 bg-muted/30 px-4 py-24 sm:px-6 lg:px-8">
+    <section id="workflow" className="maxi-grid border-y border-[#c8c1b4] bg-[#e7e2d5] px-4 py-24 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
         <SectionHeading
           title="One agent, five agents."
@@ -293,7 +323,7 @@ function WorkflowSection() {
           </Stagger>
 
           <Reveal delay={0.15} className="flex items-center justify-center">
-            <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-lg">
+            <div className="w-full max-w-md rounded-2xl border-2 border-[#0a1020] bg-[#fffdf8] p-6 text-[#0a1020] shadow-[8px_8px_0_#d98c84]">
               <div className="flex items-center gap-2 border-b border-border pb-4">
                 <Bot className="h-5 w-5 text-foreground" />
                 <span className="font-mono text-sm font-bold text-foreground">Orchestrator</span>
@@ -315,8 +345,8 @@ function WorkflowSection() {
                   </motion.div>
                 ))}
               </div>
-              <div className="mt-6 rounded-lg border border-border bg-muted p-3">
-                <code className="block font-mono text-xs text-foreground/80">
+              <div className="mt-6 rounded-lg border border-[#d5d0c4] bg-[#f5f1e8] p-3">
+                <code className="block font-mono text-xs text-[#c8df72]">
                   $ autoqa run --target https://demo.app
                   <br />→ discovery: <CountUp value={20} /> pages mapped
                   <br />→ generated: <CountUp value={47} /> tests

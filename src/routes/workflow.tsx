@@ -1,119 +1,42 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "motion/react";
-import { Bot, Compass, FileSearch, PlayCircle, Sparkles, Workflow } from "lucide-react";
+import { ArrowRight, Check, Compass, FileCode2, Play, Search, Terminal, Wrench } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
 import { PageHero, PageShell, SectionHeading } from "@/components/site/page-shell";
+import { Reveal } from "@/components/motion/reveal";
+import { Link, createFileRoute } from "@/lib/route-compat";
 
-export const Route = createFileRoute("/workflow")({
-  head: () => ({
-    meta: [
-      { title: "Workflow — How AutoQA Runs a Test Cycle" },
-      {
-        name: "description",
-        content:
-          "Planner, Explorer, Generator, Runner, and Analysis: the five agents behind every AutoQA run, step by step.",
-      },
-      { property: "og:title", content: "Workflow — How AutoQA Runs a Test Cycle" },
-      {
-        property: "og:description",
-        content: "Five specialised agents orchestrate discovery, generation, execution, and analysis.",
-      },
-    ],
-  }),
-  component: WorkflowPage,
-});
+export const Route = createFileRoute("/workflow")({ component: WorkflowPage });
 
-const steps = [
-  { icon: Compass, number: "01", title: "Planner", description: "Sets the strategy: which flows matter, what coverage looks like, and the budget for the run." },
-  { icon: FileSearch, number: "02", title: "Explorer", description: "Crawls pages and endpoints, building a structured map of routes, forms, and auth boundaries." },
-  { icon: Sparkles, number: "03", title: "Generator", description: "Writes Playwright browser tests and HTTPX API tests directly from the discovered flows." },
-  { icon: PlayCircle, number: "04", title: "Runner", description: "Executes everything in a sandboxed container, re-validating selectors and repairing drift." },
-  { icon: Workflow, number: "05", title: "Analysis", description: "Diagnoses failures and produces an HTML/JSON report with evidence and suggested fixes." },
-];
-
-const timeline = [
-  "discovery: 20 pages mapped",
-  "planning: 6 critical flows selected",
-  "generation: 47 tests written",
-  "execution: 47 tests, 2 failures",
-  "analysis: report.html ready",
+type Step = { number: string; title: string; icon: LucideIcon; description: string; output: string; color: string };
+const steps: Step[] = [
+  { number: "01", title: "Planner sets the mission", icon: Compass, description: "Define coverage goals, risk boundaries, and the surfaces that matter most for this release.", output: "strategy.json · 5 coverage goals", color: "#c8df72" },
+  { number: "02", title: "Explorer maps the app", icon: Search, description: "Follow links, forms, auth flows, and API routes to build a structured map of the target.", output: "20 pages · 14 forms · 8 API routes", color: "#9bcfd2" },
+  { number: "03", title: "Generator writes the tests", icon: FileCode2, description: "Turn discovered paths into readable Playwright and HTTPX specs with stable intent labels.", output: "47 tests · 31 browser · 16 API", color: "#6f82cf" },
+  { number: "04", title: "Runner executes safely", icon: Play, description: "Run in an isolated sandbox with traces, screenshots, console logs, and network evidence attached.", output: "47 tests · 18m 42s · 2 failures", color: "#d98c84" },
+  { number: "05", title: "Analysis explains the delta", icon: Wrench, description: "Group failures by root cause, severity, and suggested fix so the report becomes a starting point.", output: "report.html · 2 actionable issues", color: "#c8df72" },
 ];
 
 function WorkflowPage() {
-  return (
-    <PageShell>
-      <PageHero
-        eyebrow="Workflow"
-        title="One orchestrator, five specialised agents."
-        description="Each agent owns one job and hands off structured state to the next. You watch the run, you do not babysit it."
-      >
-        <Button size="lg" className="font-mono text-sm font-bold" asChild>
-          <Link to="/docs">Run your first cycle</Link>
-        </Button>
-      </PageHero>
+  return <PageShell>
+    <PageHero eyebrow="Product surface / workflow" title="One agent, five focused handoffs." description="Autonomous does not have to mean opaque. Each specialist agent leaves an artifact, a status, and a clear next action for the team.">
+      <Link to="/docs" className="inline-flex items-center gap-2 rounded-xl bg-[#0a1020] px-5 py-3 font-mono text-xs font-bold text-[#fffdf8] shadow-[4px_4px_0_#6f82cf]">Read the run contract <ArrowRight className="h-4 w-4" /></Link>
+    </PageHero>
 
-      <section className="px-4 py-24 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <SectionHeading title="The pipeline" description="From a bare URL to an annotated failure report." />
+    <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+      <SectionHeading title="The run is a chain of evidence." description="Follow the handoff from strategy to fix. Nothing disappears into a black box." />
+      <div className="relative mt-12 space-y-4 before:absolute before:left-[1.65rem] before:top-8 before:h-[calc(100%-4rem)] before:w-px before:bg-[#c8c1b4] md:before:left-[3.2rem]">
+        {steps.map((step, index) => { const Icon = step.icon; return <Reveal key={step.number} delay={index * .06}><motion.article whileHover={{ x: 4 }} className="relative grid gap-5 rounded-2xl border-2 border-[#0a1020] bg-[#fffdf8] p-5 shadow-[5px_5px_0_var(--step-color)] md:grid-cols-[4.5rem_1fr_auto] md:items-center md:p-7" style={{ "--step-color": step.color } as React.CSSProperties}>
+          <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#0a1020] font-mono text-xs font-bold text-[#0a1020] md:h-14 md:w-14" style={{ background: step.color }}>{step.number}</div>
+          <div><div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[.15em] text-[#6f82cf]"><Icon className="h-3.5 w-3.5" /> agent handoff</div><h3 className="mt-2 font-display text-2xl font-bold tracking-[-.05em] text-[#0a1020]">{step.title}</h3><p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#687083]">{step.description}</p></div>
+          <div className="min-w-0 rounded-xl border border-[#d5d0c4] bg-[#f5f1e8] px-4 py-3 font-mono text-xs font-bold leading-relaxed text-[#0a1020] break-words"><Check className="mr-2 inline h-3.5 w-3.5 text-[#6f82cf]" />{step.output}</div>
+        </motion.article></Reveal>; })}
+      </div>
+    </section>
 
-          <div className="relative mt-14">
-            <div className="absolute left-[19px] top-2 hidden h-[calc(100%-1rem)] w-px bg-border sm:block" />
-            <Stagger className="space-y-8" gap={0.1}>
-              {steps.map((step) => (
-                <StaggerItem key={step.number}>
-                  <div className="relative flex gap-6">
-                    <div className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full border border-border bg-card sm:flex">
-                      <step.icon className="h-4 w-4 text-foreground" />
-                    </div>
-                    <div className="flex-1 rounded-xl border border-border bg-card p-6 transition-shadow hover:shadow-lg">
-                      <div className="flex items-center gap-3">
-                        <span className="font-mono text-xs font-bold text-muted-foreground">{step.number}</span>
-                        <h3 className="font-mono text-lg font-bold text-foreground">{step.title}</h3>
-                      </div>
-                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.description}</p>
-                    </div>
-                  </div>
-                </StaggerItem>
-              ))}
-            </Stagger>
-          </div>
-        </div>
-      </section>
-
-      <section className="border-t border-border/60 bg-muted/30 px-4 py-24 sm:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-2 lg:items-center">
-          <SectionHeading
-            title="Watch it think."
-            description="The orchestrator streams progress as each agent completes its stage, so you always know where the run is."
-          />
-          <Reveal delay={0.1}>
-            <div className="rounded-2xl border border-border bg-card p-6 shadow-lg">
-              <div className="flex items-center gap-2 border-b border-border pb-4">
-                <Bot className="h-5 w-5 text-foreground" />
-                <span className="font-mono text-sm font-bold text-foreground">Orchestrator</span>
-                <span className="ml-auto font-mono text-xs text-muted-foreground">live</span>
-              </div>
-              <div className="space-y-3 pt-4 font-mono text-xs">
-                {timeline.map((line, index) => (
-                  <motion.div
-                    key={line}
-                    initial={{ opacity: 0, x: -8 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.18, duration: 0.4 }}
-                    className="flex items-center gap-3 text-muted-foreground"
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full bg-foreground/40" />
-                    <span>→ {line}</span>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-    </PageShell>
-  );
+    <section className="border-y border-[#d5d0c4] bg-[#fffdf8] px-4 py-16 sm:px-6 lg:px-8"><div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[.8fr_1.2fr] lg:items-center"><div><p className="font-mono text-xs font-bold uppercase tracking-[.18em] text-[#6f82cf]">Operator view</p><h2 className="mt-4 font-display text-4xl font-bold tracking-[-.06em] text-[#0a1020]">Every run leaves a trail.</h2><p className="mt-4 max-w-lg text-sm leading-relaxed text-[#687083]">The CLI, dashboard, and HTML report use the same event vocabulary so a local run is as legible as a team review.</p></div><div className="min-w-0 overflow-hidden rounded-2xl border-2 border-[#0a1020] bg-[#f5f1e8] p-5 font-mono text-xs leading-7 text-[#0a1020] shadow-[6px_6px_0_#9bcfd2]"><div className="mb-3 flex items-center gap-2 text-[#6f82cf]"><Terminal className="h-4 w-4" /> autoqa / run 8f21</div><p><span className="text-[#6f82cf]">→</span> discovery: 20 pages mapped</p><p><span className="text-[#6f82cf]">→</span> generated: 47 tests</p><p><span className="text-[#d98c84]">→</span> failures: 2 <span className="text-[#687083]">(report.html)</span></p><p className="mt-3 border-t border-[#d5d0c4] pt-3 text-[#687083]">analysis ready · 2 suggested fixes</p></div></div></section>
+  </PageShell>;
 }
+
+export default WorkflowPage;
+import type * as React from "react";

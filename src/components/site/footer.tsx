@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link } from "@/lib/route-compat";
 import { Terminal } from "lucide-react";
 
 const groups = [

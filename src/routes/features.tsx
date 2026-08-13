@@ -1,148 +1,57 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-  Brain,
-  Camera,
-  Gauge,
-  Globe,
-  Layers,
-  Network,
-  ScanLine,
-  ShieldCheck,
-  TestTube,
-  Wand2,
-} from "lucide-react";
+import { motion } from "motion/react";
+import { ArrowRight, Bot, Bug, Code2, Database, Gauge, Globe2, Sparkles, Wand2 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Stagger, StaggerItem, HoverLift } from "@/components/motion/reveal";
-import { GlowCard } from "@/components/motion/spotlight";
 import { PageHero, PageShell, SectionHeading } from "@/components/site/page-shell";
+import { Reveal } from "@/components/motion/reveal";
+import { Link, createFileRoute } from "@/lib/route-compat";
 
-export const Route = createFileRoute("/features")({
-  head: () => ({
-    meta: [
-      { title: "Features — AutoQA AI QA Engineer" },
-      {
-        name: "description",
-        content:
-          "AI discovery, test generation, sandboxed execution, self-healing selectors, and failure analysis with screenshots and suggested fixes.",
-      },
-      { property: "og:title", content: "Features — AutoQA AI QA Engineer" },
-      {
-        property: "og:description",
-        content:
-          "Everything AutoQA does: crawl, generate, run, self-heal, and explain browser and API tests.",
-      },
-    ],
-  }),
-  component: FeaturesPage,
-});
+export const Route = createFileRoute("/features")({ component: FeaturesPage });
 
-const core = [
-  {
-    icon: Globe,
-    title: "AI Discovery",
-    description:
-      "Crawl your app and map pages, forms, navigation, auth flows, and CRUD paths. No sitemap or manual config required.",
-  },
-  {
-    icon: Brain,
-    title: "Test Generation",
-    description:
-      "Functional, smoke, negative, and auth tests for browser and API — plain-language intent compiled to executable code.",
-  },
-  {
-    icon: TestTube,
-    title: "Execution Engine",
-    description:
-      "Playwright and HTTPX inside an isolated sandbox. Chromium first, Firefox and WebKit on the roadmap.",
-  },
-  {
-    icon: ScanLine,
-    title: "Failure Analysis",
-    description:
-      "Root cause, screenshot, console and network logs, stack trace, severity, and a suggested fix for every failure.",
-  },
+type Feature = { icon: LucideIcon; label: string; title: string; description: string; tone: string };
+
+const features: Feature[] = [
+  { icon: Globe2, label: "01 / discovery", title: "Map the product before you test it.", description: "AutoQA crawls routes, forms, auth gates, CRUD paths, and API boundaries to create a living coverage map without a sitemap handoff.", tone: "#c8df72" },
+  { icon: Wand2, label: "02 / generation", title: "Turn intent into executable coverage.", description: "Generate browser, API, smoke, negative, and regression specs with readable names and stable selectors your team can actually maintain.", tone: "#9bcfd2" },
+  { icon: Gauge, label: "03 / execution", title: "Run fast in an isolated sandbox.", description: "Chromium, HTTPX, traces, screenshots, console logs, and network evidence arrive together in one run timeline.", tone: "#d98c84" },
+  { icon: Bug, label: "04 / explanation", title: "Get the why, not just the red X.", description: "Every failure is grouped by root cause, severity, affected surface, and suggested fix so triage starts with context.", tone: "#6f82cf" },
 ];
 
-const extended = [
-  { icon: Wand2, title: "Self-healing selectors", description: "Selectors re-validate before each run and repair themselves when the DOM drifts." },
-  { icon: Network, title: "API contract checks", description: "Status codes, schemas, latency budgets, and auth boundaries verified per endpoint." },
-  { icon: Camera, title: "Evidence capture", description: "Screenshots, traces, and HAR-style network logs attached to every failing step." },
-  { icon: Layers, title: "HTML + JSON reports", description: "Human-readable reports for the team, machine-readable output for your pipeline." },
-  { icon: Gauge, title: "Budget controls", description: "Per-run token caps, retries with backoff, and local models by default." },
-  { icon: ShieldCheck, title: "Read-only mode", description: "Mutations are blocked on non-localhost targets unless you explicitly opt in." },
+const integrations = [
+  { name: "Playwright", icon: Code2 }, { name: "FastAPI", icon: Database }, { name: "LangGraph", icon: Bot }, { name: "Ollama", icon: Sparkles },
 ];
 
 function FeaturesPage() {
   return (
     <PageShell>
-      <PageHero
-        eyebrow="Features"
-        title="Everything a QA engineer does, automated."
-        description="AutoQA replaces the repetitive half of quality engineering: exploring the app, writing the tests, running them, and explaining what broke."
-      >
-        <Button size="lg" className="font-mono text-sm font-bold" asChild>
-          <Link to="/workflow">See the workflow</Link>
-        </Button>
-        <Button size="lg" variant="outline" className="font-mono text-sm font-bold" asChild>
-          <Link to="/docs">Read the docs</Link>
-        </Button>
+      <PageHero eyebrow="Product surface / features" title="Coverage that compounds with every run." description="AutoQA is the QA layer between a changing product and a confident release. Discover, generate, run, and explain in one continuous loop.">
+        <Link to="/signup" className="inline-flex items-center gap-2 rounded-xl bg-[#0a1020] px-5 py-3 font-mono text-xs font-bold text-[#fffdf8] shadow-[4px_4px_0_#6f82cf] transition-transform hover:-translate-y-0.5">Start free <ArrowRight className="h-4 w-4" /></Link>
+        <Link to="/workflow" className="inline-flex items-center gap-2 rounded-xl border-2 border-[#0a1020] bg-[#fffdf8] px-5 py-3 font-mono text-xs font-bold text-[#0a1020] transition-colors hover:bg-[#e7e2d5]">See the workflow</Link>
       </PageHero>
 
-      <section className="px-4 py-24 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <SectionHeading
-            title="The core loop"
-            description="Four capabilities that run end-to-end on every target you point AutoQA at."
-          />
-          <Stagger className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {core.map((feature) => (
-              <StaggerItem key={feature.title}>
-                <HoverLift>
-                  <GlowCard className="h-full">
-                    <Card className="h-full border-border/60 bg-card/60">
-                      <CardHeader>
-                        <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-background">
-                          <feature.icon className="h-5 w-5 text-foreground" />
-                        </div>
-                        <CardTitle className="font-mono text-lg">{feature.title}</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <CardDescription className="text-sm leading-relaxed text-muted-foreground">
-                          {feature.description}
-                        </CardDescription>
-                      </CardContent>
-                    </Card>
-                  </GlowCard>
-                </HoverLift>
-              </StaggerItem>
-            ))}
-          </Stagger>
+      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <SectionHeading title="An agentic QA loop, made legible." description="The system feels autonomous because each stage has a clear job, a visible handoff, and evidence you can inspect." />
+        <div className="mt-12 grid gap-4 md:grid-cols-2">
+          {features.map((feature, index) => {
+            const Icon = feature.icon;
+            return <Reveal key={feature.label} delay={index * 0.06} className="h-full">
+              <motion.article whileHover={{ y: -5, rotate: index % 2 ? 0.25 : -0.25 }} className="group h-full rounded-2xl border-2 border-[#0a1020] bg-[#fffdf8] p-6 shadow-[6px_6px_0_var(--card-accent)] transition-shadow hover:shadow-[9px_9px_0_var(--card-accent)]" style={{ "--card-accent": feature.tone } as React.CSSProperties}>
+                <div className="flex items-start justify-between"><span className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-[#0a1020]" style={{ background: feature.tone }}><Icon className="h-5 w-5 text-[#0a1020]" /></span><span className="font-mono text-[10px] font-bold uppercase tracking-[.16em] text-[#6f82cf]">{feature.label}</span></div>
+                <h3 className="mt-10 max-w-md font-display text-3xl font-bold leading-none tracking-[-.06em] text-[#0a1020]">{feature.title}</h3>
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-[#687083]">{feature.description}</p>
+                <div className="mt-8 flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[.14em] text-[#0a1020] opacity-60 transition-opacity group-hover:opacity-100">Inspect capability <ArrowRight className="h-3.5 w-3.5" /></div>
+              </motion.article>
+            </Reveal>;
+          })}
         </div>
       </section>
 
-      <section className="border-t border-border/60 bg-muted/30 px-4 py-24 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <SectionHeading
-            title="And the details that matter"
-            description="The unglamorous work that makes autonomous testing trustworthy."
-          />
-          <Stagger className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3" gap={0.06}>
-            {extended.map((item) => (
-              <StaggerItem key={item.title}>
-                <HoverLift>
-                  <div className="h-full rounded-xl border border-border bg-card p-6">
-                    <item.icon className="h-5 w-5 text-foreground" />
-                    <h3 className="mt-4 font-mono text-base font-bold text-foreground">{item.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.description}</p>
-                  </div>
-                </HoverLift>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </div>
+      <section className="border-y border-[#d5d0c4] bg-[#e7e2d5] px-4 py-16 sm:px-6 lg:px-8">
+        <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[.75fr_1.25fr] lg:items-center"><div><p className="font-mono text-xs font-bold uppercase tracking-[.18em] text-[#6f82cf]">Works with your stack</p><h2 className="mt-4 font-display text-4xl font-bold tracking-[-.06em] text-[#0a1020]">Keep the tools. Add the missing layer.</h2></div><div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{integrations.map(({ name, icon: Icon }) => <div key={name} className="flex items-center gap-3 rounded-xl border border-[#c8c1b4] bg-[#fffdf8] p-4 font-mono text-xs font-bold text-[#0a1020]"><Icon className="h-4 w-4 text-[#6f82cf]" />{name}</div>)}</div></div>
       </section>
     </PageShell>
   );
 }
+
+export default FeaturesPage;
+import type * as React from "react";
